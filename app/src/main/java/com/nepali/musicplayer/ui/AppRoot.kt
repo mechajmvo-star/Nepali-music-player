@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -80,7 +81,9 @@ fun AppRoot(
     onPickLyrics: (Long) -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val vm: MusicViewModel = viewModel { MusicViewModel(container) }
+    val vm: MusicViewModel = viewModel(
+        factory = viewModelFactory { initializer { MusicViewModel(container) } },
+    )
     val library by vm.library.collectAsStateWithLifecycle()
 
     if (!library.hasPermission) {
