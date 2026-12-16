@@ -149,7 +149,10 @@ fun HomeScreen(
         item { SectionTitle("Recently added") }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                items(added.take(20), key = { it.id }) { song ->
+                items(
+    items = added.take(20),
+    key = { song -> "${song.id}_${song.path}" }
+) { song ->
                     Column(
                         modifier = Modifier
                             .width(136.dp)
