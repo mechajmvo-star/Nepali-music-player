@@ -212,7 +212,7 @@ class PlayerConnection(
         when {
             c.isPlaying -> c.pause()
             c.playbackState == Player.STATE_ENDED -> {
-                c.seekTo(0L, 0L)
+                c.seekTo(0, 0L)
                 c.play()
             }
             else -> {

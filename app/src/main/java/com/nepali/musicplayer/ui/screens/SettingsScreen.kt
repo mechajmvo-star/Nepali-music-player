@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.item
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -137,7 +136,7 @@ fun SettingsScreen(vm: MusicViewModel) {
                     Text(
                         if (sleep.endOfTrack) "Pauses when the current song ends" else "Timer is running",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = accent,
+                        color = cs.primary,
                     )
                     TextButton(onClick = { container.sleepTimer.cancel() }) { Text("Turn off timer") }
                 } else {
