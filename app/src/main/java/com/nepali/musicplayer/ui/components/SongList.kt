@@ -1,4 +1,11 @@
 
+package com.nepali.musicplayer.ui.components
+
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import com.nepali.musicplayer.data.Song
+import com.nepali.musicplayer.playback.PlayerConnection
+
 fun LazyListScope.songItems(
     songs: List<Song>,
     player: PlayerConnection.PlayerState,
@@ -15,9 +22,7 @@ fun LazyListScope.songItems(
             isCurrent = song.id == player.songId,
             isPlaying = player.isPlaying,
             isFavorite = song.id in favoriteIds,
-            onClick = {
-                onPlay(songs.indexOf(song))
-            },
+            onClick = { onPlay(songs.indexOf(song)) },
             onMore = { onMore(song) },
         )
     }
