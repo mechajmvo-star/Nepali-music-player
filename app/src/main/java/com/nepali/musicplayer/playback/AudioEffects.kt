@@ -161,42 +161,75 @@ class AudioEffects(private val prefs: AppPrefs) {
     // ---- Visualizer ----------------------------------------------------------------------
 
     private fun setupVisualizer(session: Int) {
-        try {
-            val v = Visualizer(session)
-            v.captureSize = Visualizer.getCaptureSizeRange()[1]
-            v.setDataCaptureListener(
+        // AudioFX implementations differ between manufacturers. Treat every Visualizer
+        // operation as optional and never let a vendor implementation crash playback/UI.
+        val created = runCatching { Visualizer(session) }.getOrNull()
+        if (created == null) {
+            visualizer = null
+            _visualizerSupported.value = false
+            _spectrum.value = FloatArray(BAR_COUNT)
+            return
+        }
+
+        val configured = runCatching {
+            val range = Visualizer.getCaptureSizeRange()
+            require(range.size >= 2 && range[1] > 0) { "Invalid visualizer capture range" }
+            created.captureSize = range[1]
+            val listenerStatus = created.setDataCaptureListener(
                 object : Visualizer.OnDataCaptureListener {
                     override fun onWaveFormDataCapture(
-                        visualizer: Visualizer?,
-                        waveform: ByteArray?,
-                        samplingRate: Int,
+                        visualizer: Visualizer?, waveform: ByteArray?, samplingRate: Int,
                     ) = Unit
 
                     override fun onFftDataCapture(
-                        visualizer: Visualizer?,
-                        fft: ByteArray?,
-                        samplingRate: Int,
+                        visualizer: Visualizer?, fft: ByteArray?, samplingRate: Int,
                     ) {
-                        if (fft != null && fft.size >= 4) _spectrum.value = toBars(fft)
+                        // Vendor callbacks can arrive after release; keep callback work tiny.
+                        if (fft != null && fft.size >= 4) {
+                            runCatching { _spectrum.value = toBars(fft) }
+                        }
                     }
                 },
-                Visualizer.getMaxCaptureRate() / 2,
-                /* waveform = */ false,
-                /* fft = */ true,
+                (Visualizer.getMaxCaptureRate() / 2).coerceAtLeast(1),
+                false,
+                true,
             )
-            visualizer = v
-            _visualizerSupported.value = true
-            runCatching { v.enabled = visualizerWanted }
-        } catch (e: RuntimeException) {
+            listenerStatus == Visualizer.SUCCESS
+        }.getOrDefault(false)
+
+        if (!configured) {
+            runCatching { created.enabled = false }
+            runCatching { created.release() }
             visualizer = null
             _visualizerSupported.value = false
+            _spectrum.value = FloatArray(BAR_COUNT)
+            return
+        }
+
+        visualizer = created
+        _visualizerSupported.value = true
+        val enableStatus = runCatching { created.enabled = visualizerWanted }.isSuccess
+        if (!enableStatus) {
+            runCatching { created.enabled = false }
+            runCatching { created.release() }
+            visualizer = null
+            _visualizerSupported.value = false
+            _spectrum.value = FloatArray(BAR_COUNT)
         }
     }
 
     /** The visualizer only captures while the Now Playing screen is open and music is playing, to save battery. */
     fun setVisualizerActive(active: Boolean) {
         visualizerWanted = active
-        runCatching { visualizer?.enabled = active }
+        val v = visualizer ?: return
+        val ok = runCatching { v.enabled = active }.isSuccess
+        if (!ok) {
+            runCatching { v.enabled = false }
+            runCatching { v.release() }
+            visualizer = null
+            _visualizerSupported.value = false
+            _spectrum.value = FloatArray(BAR_COUNT)
+        }
     }
 
     /** Groups the FFT bins (low frequencies first) into [BAR_COUNT] magnitudes. */

@@ -64,8 +64,14 @@ class LibraryRepository(private val context: Context, private val scope: Corouti
         if (!granted) return
 
         scope.launch {
-            val songs = withContext(Dispatchers.IO) { MediaScanner.scan(context) }
-            _state.update { it.copy(songs = songs, loading = false, hasPermission = true) }
+            // MediaStore providers and permission state can vary by device. A scan failure
+            // should leave the app open and preserve the last known library.
+            val result = runCatching { withContext(Dispatchers.IO) { MediaScanner.scan(context) } }
+            result.onSuccess { songs ->
+                _state.update { it.copy(songs = songs, loading = false, hasPermission = true) }
+            }.onFailure {
+                _state.update { it.copy(loading = false, hasPermission = hasAudioPermission(context)) }
+            }
         }
     }
 
