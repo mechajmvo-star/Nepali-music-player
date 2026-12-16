@@ -16,6 +16,8 @@
 
     <!-- Equalizer, bass boost and visualizer (android.media.audiofx) -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Required by Android to capture the playback session for the Visualizer. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:name=".MusicApp"

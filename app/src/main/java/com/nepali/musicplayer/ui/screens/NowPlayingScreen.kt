@@ -3,6 +3,7 @@ package com.nepali.musicplayer.ui.screens
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -154,9 +155,9 @@ fun NowPlayingScreen(
     val topTarget = scheme?.top?.let { if (dark) it else lerp(it, Color.White, 0.5f) } ?: fallbackTop
     val bottomTarget = scheme?.bottom?.let { if (dark) it else lerp(it, Color.White, 0.5f) } ?: cs.background
     val accentTarget = scheme?.accent ?: cs.primary
-    val top by animateColorAsState(topTarget, tween(700), label = "top")
-    val bottom by animateColorAsState(bottomTarget, tween(700), label = "bottom")
-    val accent by animateColorAsState(accentTarget, tween(700), label = "accent")
+    val top by animateColorAsState(topTarget, tween(900, easing = FastOutSlowInEasing), label = "top")
+    val bottom by animateColorAsState(bottomTarget, tween(900, easing = FastOutSlowInEasing), label = "bottom")
+    val accent by animateColorAsState(accentTarget, tween(900, easing = FastOutSlowInEasing), label = "accent")
 
     Box(
         Modifier
@@ -472,7 +473,7 @@ private fun CoverStage(
         LaunchedEffect(isPlaying) {
             if (isPlaying) {
                 while (true) {
-                    spin.animateTo(spin.value + 360f, tween(durationMillis = 12_000, easing = LinearEasing))
+                    spin.animateTo(spin.value + 360f, tween(durationMillis = 18_000, easing = LinearEasing))
                 }
             }
         }
@@ -497,7 +498,7 @@ private fun CoverStage(
         LaunchedEffect(songId) {
             if (songId != null) {
                 flip.snapTo(-40f)
-                flip.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 180f))
+                flip.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 240f))
             }
         }
 

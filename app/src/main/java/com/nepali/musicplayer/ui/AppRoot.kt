@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -118,8 +120,8 @@ fun AppRoot(
                     Column {
                         AnimatedVisibility(
                             visible = player.hasMedia,
-                            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                            enter = slideInVertically(animationSpec = spring(dampingRatio = 0.86f, stiffness = 380f), initialOffsetY = { it / 2 }) + fadeIn(tween(220, easing = FastOutSlowInEasing)),
+                            exit = slideOutVertically(animationSpec = tween(220, easing = FastOutSlowInEasing), targetOffsetY = { it / 2 }) + fadeOut(tween(180, easing = FastOutSlowInEasing)),
                         ) {
                             MiniPlayer(
                                 state = player,
@@ -150,8 +152,8 @@ fun AppRoot(
                 navController = navController,
                 startDestination = Routes.HOME,
                 modifier = Modifier.padding(innerPadding),
-                enterTransition = { fadeIn(tween(220)) },
-                exitTransition = { fadeOut(tween(160)) },
+                enterTransition = { fadeIn(tween(300, easing = FastOutSlowInEasing)) },
+                exitTransition = { fadeOut(tween(220, easing = FastOutSlowInEasing)) },
             ) {
                 composable(Routes.HOME) {
                     HomeScreen(vm = vm, onMore = openMore, onOpenDetail = openDetail)
@@ -172,9 +174,9 @@ fun AppRoot(
                         navArgument("key") { type = NavType.StringType },
                     ),
                     enterTransition = {
-                        slideInVertically(initialOffsetY = { it / 8 }) + fadeIn(tween(260))
+                        slideInVertically(animationSpec = spring(dampingRatio = 0.88f, stiffness = 360f), initialOffsetY = { it / 10 }) + fadeIn(tween(320, easing = FastOutSlowInEasing))
                     },
-                    exitTransition = { fadeOut(tween(160)) },
+                    exitTransition = { fadeOut(tween(220, easing = FastOutSlowInEasing)) },
                 ) { entry ->
                     DetailScreen(
                         vm = vm,
@@ -186,8 +188,8 @@ fun AppRoot(
                 }
                 composable(
                     route = Routes.NOW_PLAYING,
-                    enterTransition = { slideInVertically(initialOffsetY = { it }) + fadeIn(tween(300)) },
-                    exitTransition = { slideOutVertically(targetOffsetY = { it }) + fadeOut(tween(250)) },
+                    enterTransition = { slideInVertically(animationSpec = spring(dampingRatio = 0.86f, stiffness = 340f), initialOffsetY = { it / 2 }) + fadeIn(tween(360, easing = FastOutSlowInEasing)) },
+                    exitTransition = { slideOutVertically(animationSpec = tween(300, easing = FastOutSlowInEasing), targetOffsetY = { it / 2 }) + fadeOut(tween(240, easing = FastOutSlowInEasing)) },
                 ) {
                     NowPlayingScreen(
                         vm = vm,

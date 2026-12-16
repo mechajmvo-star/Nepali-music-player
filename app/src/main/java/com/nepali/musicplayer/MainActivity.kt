@@ -88,6 +88,9 @@ class MainActivity : ComponentActivity() {
 
     private fun requestPermissions() {
         val wanted = LibraryRepository.requiredPermissions().toMutableList()
+        // Android requires runtime RECORD_AUDIO permission for Visualizer capture.
+        // This is optional for playback; denying it must not stop music.
+        wanted += android.Manifest.permission.RECORD_AUDIO
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Needed to show playback controls in the notification shade and on the lock screen.
             wanted += android.Manifest.permission.POST_NOTIFICATIONS
